@@ -12,7 +12,7 @@ load_dotenv()
 API_KEY = os.getenv("THEGRAPH_API_KEY")
 if not API_KEY:
     raise ValueError("THEGRAPH_API_KEY is not set in the .env file")
-    
+
 SUBGRAPH_URLS = {
     "ethereum": f"https://gateway.thegraph.com/api/{API_KEY}/subgraphs/id/5zvR82QoaXYFyDEKLZ9t6v9adgnptxYpKpSbxtgVENFV",
     "base": f"https://gateway.thegraph.com/api/{API_KEY}/subgraphs/id/GqzP4Xaehti8KSfQmv3ZctFSjnSUYZ4En5NRsiTbvZpz",
@@ -91,16 +91,16 @@ async def get_new_pools(chain: str = "ethereum", order_by: str = "timestamp", ti
 
     Parameters:
         chain (str): The blockchain on which Uniswap is deployed. Default is 'ethereum'. Supported options include: 'ethereum', 'base', 'optimism', 'arbitrum', 'polygon', 'bsc', 'avalanche', 'celo' and 'blast'.
-        order_by (str): The field to sort data in descending order before returning to the user. Default is 'timestamp'. Supported options include: 
+        order_by (str): The field to sort data in descending order before returning to the user. Default is 'timestamp'. Supported options include:
           - timestamp: Sort by Timestamp
           - txcount: Sort by Transaction Count
           - tvl: Sort by Total Value Locked
-          - volume: Sort by Volume 
+          - volume: Sort by Volume
         time_range_seconds (int): The time range in seconds to look back for new pools.
                                   Default is 300 seconds (5 minutes).
         limit (int): The maximum number of pools to return.
                      Default is 100 pools.
-    """        
+    """
     try:
         chain = chain.lower()
         if chain not in SUBGRAPH_URLS:
@@ -108,7 +108,7 @@ async def get_new_pools(chain: str = "ethereum", order_by: str = "timestamp", ti
         order_by = order_by.lower()
         if order_by not in ORDER_BY_OPTIONS:
             raise ValueError(f"Order_by must be one of {list(ORDER_BY_OPTIONS.keys())}")
-        
+
         pools = await fetch_recent_pools(chain, order_by, time_range_seconds=time_range_seconds, limit=limit)
         time_range_minutes = time_range_seconds // 60  # Convert to minutes for display
         output = f"Newly Created Trading Pools (Last {time_range_minutes} Minutes, Limit: {limit}):\n"
@@ -129,6 +129,9 @@ async def get_new_pools(chain: str = "ethereum", order_by: str = "timestamp", ti
     except Exception as e:
         return f"Error fetching new pools: {str(e)}"
 
-# Run the server
-if __name__ == "__main__":
+def main():
+    """Entry point for the MCP server"""
     mcp.run()
+
+if __name__ == "__main__":
+    main()
